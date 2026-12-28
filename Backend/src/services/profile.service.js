@@ -5,15 +5,21 @@ const Subscription = require("../models/Subscription");
 const {
   MAX_PROFILES_PER_ACCOUNT,
   MATURITY_RATINGS,
+  PLANS,
 } = require("../config/constants");
 
 async function assertProfileQuota(userId) {
   const subscription = await Subscription.findOne({ user: userId });
-  const planMax = subscription ? 5 : MAX_PROFILES_PER_ACCOUNT; // future: per-plan limits
+  const hasActivePlan =
+    subscription &&
+    subscription.status === "active" &&
+    (!subscription.currentPeriodEnd || subscription.currentPeriodEnd >= new Date());
+  const plan = hasActivePlan ? PLANS[subscription.plan] : PLANS.free;
+  const maxProfiles = Math.min(plan.maxProfiles, MAX_PROFILES_PER_ACCOUNT);
   const count = await Profile.countDocuments({ user: userId });
-  if (count >= Math.min(planMax, MAX_PROFILES_PER_ACCOUNT)) {
+  if (count >= maxProfiles) {
     throw ApiError.badRequest(
-      `Profile limit reached (max ${MAX_PROFILES_PER_ACCOUNT} per account)`
+      `Profile limit reached (max ${maxProfiles} for the ${plan.name} plan)`
     );
   }
 }

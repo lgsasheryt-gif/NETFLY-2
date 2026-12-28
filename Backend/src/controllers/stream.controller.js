@@ -5,6 +5,35 @@ const ApiResponse = require("../utils/ApiResponse");
 const streamService = require("../services/stream.service");
 const env = require("../config/env");
 
+function parseByteRange(range, fileSize) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  if (!match || fileSize === 0 || (!match[1] && !match[2])) return null;
+
+  let start;
+  let end;
+
+  if (!match[1]) {
+    const suffixLength = Number(match[2]);
+    if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) return null;
+    start = Math.max(fileSize - suffixLength, 0);
+    end = fileSize - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] ? Number(match[2]) : fileSize - 1;
+    if (
+      !Number.isSafeInteger(start) ||
+      !Number.isSafeInteger(end) ||
+      start >= fileSize ||
+      start > end
+    ) {
+      return null;
+    }
+    end = Math.min(end, fileSize - 1);
+  }
+
+  return { start, end };
+}
+
 /**
  * Step 1 for players: fetch stream metadata + signed playback URL.
  * Requires an active Standard/Premium subscription.
@@ -48,9 +77,12 @@ const play = asyncHandler(async (req, res) => {
   const range = req.headers.range;
 
   if (range) {
-    const match = /bytes=(\d*)-(\d*)/.exec(range);
-    const start = match && match[1] ? parseInt(match[1], 10) : 0;
-    const end = match && match[2] ? parseInt(match[2], 10) : fileSize - 1;
+    const byteRange = parseByteRange(range, fileSize);
+    if (!byteRange) {
+      res.set("Content-Range", `bytes */${fileSize}`);
+      return res.status(416).end();
+    }
+    const { start, end } = byteRange;
     const chunkSize = end - start + 1;
 
     res.writeHead(206, {
@@ -70,4 +102,4 @@ const play = asyncHandler(async (req, res) => {
   }
 });
 
-module.exports = { getStreamInfo, play };
+module.exports = { getStreamInfo, play, parseByteRange };

@@ -31,6 +31,10 @@ const contentBody = Joi.object({
   ...mediaFields,
 });
 
+const contentPatchBody = contentBody
+  .fork(["type", "title"], (schema) => schema.optional())
+  .min(1);
+
 const episodeBody = Joi.object({
   episodeNumber: Joi.number().integer().min(1).required(),
   title: Joi.string().min(1).required(),
@@ -68,7 +72,7 @@ router.patch(
   requireRole("admin"),
   validate({
     params: Joi.object({ contentId: Joi.string().hex().length(24).required() }),
-    body: contentBody.min(1),
+    body: contentPatchBody,
   }),
   controller.update
 );
