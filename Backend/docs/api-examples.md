@@ -98,6 +98,9 @@ curl -X POST http://localhost:5000/api/v1/content/<contentId>/seasons/2/episodes
 curl "http://localhost:5000/api/v1/content?page=1&limit=10&genre=thriller&year=2023&minRating=8&search=neon" \
   -H "Authorization: Bearer <accessToken>"
 
+curl "http://localhost:5000/api/v1/data?page=1&limit=10" \
+  -H "Authorization: Bearer <accessToken>"
+
 curl http://localhost:5000/api/v1/content/trending -H "Authorization: Bearer <accessToken>"
 curl http://localhost:5000/api/v1/content/featured -H "Authorization: Bearer <accessToken>"
 ```

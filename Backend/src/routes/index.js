@@ -5,6 +5,7 @@ const router = express.Router();
 router.use("/auth", require("./auth.routes"));
 router.use("/profiles", require("./profile.routes"));
 router.use("/content", require("./content.routes"));
+router.use("/data", require("./data.routes"));
 router.use("/watchlist", require("./watchlist.routes"));
 router.use("/history", require("./history.routes"));
 router.use("/stream", require("./stream.routes"));

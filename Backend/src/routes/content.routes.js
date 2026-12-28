@@ -5,6 +5,7 @@ const { authenticate } = require("../middlewares/auth.middleware");
 const { requireRole } = require("../middlewares/role.middleware");
 const controller = require("../controllers/content.controller");
 const { GENRES, MATURITY_RATINGS } = require("../config/constants");
+const contentListQuery = require("../validators/contentListQuery");
 
 const router = express.Router();
 
@@ -42,19 +43,8 @@ const episodeBody = Joi.object({
   ...mediaFields,
 });
 
-const listQuery = Joi.object({
-  type: Joi.string().valid("movie", "series"),
-  genre: Joi.string().valid(...GENRES),
-  year: Joi.number().integer().min(1900).max(2100),
-  minRating: Joi.number().min(0).max(10),
-  maturity: Joi.string().valid(...MATURITY_RATINGS),
-  search: Joi.string().max(120).allow(""),
-  page: Joi.number().integer().min(1),
-  limit: Joi.number().integer().min(1).max(50),
-});
-
 // Read endpoints are open to any authenticated user.
-router.get("/", authenticate, validate({ query: listQuery }), controller.list);
+router.get("/", authenticate, validate({ query: contentListQuery }), controller.list);
 router.get("/trending", authenticate, controller.trending);
 router.get("/featured", authenticate, controller.featured);
 router.get(

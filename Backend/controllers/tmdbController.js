@@ -1,5 +1,17 @@
 const https = require("https");
 const { tmdbUrl } = require("../config/tmdb");
+const ApiResponse = require("../src/utils/ApiResponse");
+
+const sendTMDBResponse = (res, status, body) => {
+  if (status !== 200) {
+    return res.status(status).json({
+      success: false,
+      message: body.status_message || "TMDB error",
+      data: null,
+    });
+  }
+  return ApiResponse.success(res, { data: body, message: "TMDB data loaded" });
+};
 
 // Simple HTTPS GET helper (no extra dependency needed)
 const fetchTMDB = (url) =>
@@ -29,11 +41,7 @@ const tmdbProxy = (path, extraParams = {}) =>
 
       const url = tmdbUrl(path, params);
       const { status, body } = await fetchTMDB(url);
-
-      if (status !== 200) {
-        return res.status(status).json({ success: false, message: body.status_message || "TMDB error" });
-      }
-      res.json({ success: true, data: body });
+      sendTMDBResponse(res, status, body);
     } catch (err) {
       next(err);
     }
@@ -56,8 +64,7 @@ exports.getMovieDetail = async (req, res, next) => {
   try {
     const url = tmdbUrl(`/movie/${req.params.id}`, { append_to_response: "videos,credits,similar" });
     const { status, body } = await fetchTMDB(url);
-    if (status !== 200) return res.status(status).json({ success: false, message: body.status_message });
-    res.json({ success: true, data: body });
+    sendTMDBResponse(res, status, body);
   } catch (err) { next(err); }
 };
 
@@ -65,8 +72,7 @@ exports.getTVDetail = async (req, res, next) => {
   try {
     const url = tmdbUrl(`/tv/${req.params.id}`, { append_to_response: "videos,credits,similar" });
     const { status, body } = await fetchTMDB(url);
-    if (status !== 200) return res.status(status).json({ success: false, message: body.status_message });
-    res.json({ success: true, data: body });
+    sendTMDBResponse(res, status, body);
   } catch (err) { next(err); }
 };
 
@@ -74,12 +80,15 @@ exports.getTVDetail = async (req, res, next) => {
 exports.searchMulti = async (req, res, next) => {
   try {
     if (!req.query.query) {
-      return res.status(400).json({ success: false, message: "query param is required" });
+      return res.status(400).json({
+        success: false,
+        message: "query param is required",
+        data: null,
+      });
     }
     const url = tmdbUrl("/search/multi", { query: req.query.query, page: req.query.page || 1 });
     const { status, body } = await fetchTMDB(url);
-    if (status !== 200) return res.status(status).json({ success: false, message: body.status_message });
-    res.json({ success: true, data: body });
+    sendTMDBResponse(res, status, body);
   } catch (err) { next(err); }
 };
 

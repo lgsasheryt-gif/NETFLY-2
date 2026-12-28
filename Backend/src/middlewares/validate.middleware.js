@@ -15,7 +15,16 @@ const validate = (schemas) => (req, _res, next) => {
       convert: true,
     });
     if (error) details.push(...error.details.map((d) => d.message));
-    else req[key] = value;
+    else if (key === "query") {
+      Object.defineProperty(req, key, {
+        configurable: true,
+        enumerable: true,
+        writable: true,
+        value,
+      });
+    } else {
+      req[key] = value;
+    }
   }
   if (details.length) {
     return next(ApiError.badRequest("Validation failed", details));
