@@ -30,11 +30,23 @@ backend demo content with `npm run seed` from `Backend`.
 Admins use the same sign-in page; the account role controls access to Content
 Studio.
 
-Movie discovery also uses the TMDB API. Set `TMDB_API_KEY` in `Backend/.env`
-with your TMDB v3 API key and restart the backend. TMDB movies open on TMDB;
-TMDB movie details and available official trailers open inside NETFLY. TMDB
-does not provide full movie streams; NETFLY playback is only available for
-titles with a configured, licensed media source.
+Movie discovery uses the TMDB API. Set `TMDB_API_KEY` in `Backend/.env` with
+your TMDB v3 API key and restart the backend. Movie details and available
+official trailers open inside NETFLY. TMDB does not provide full movie streams;
+playback is only available for titles with a configured, licensed media source.
+
+## Deploy on Netlify
+
+For Git-based deploys, connect the repository; `netlify.toml` builds the
+`Frontend` directory and publishes `dist`. For manual drag-and-drop deploys,
+run `npm install` and `npm run build` inside `Frontend`, then upload
+`Frontend/dist` (not the repository root or `Frontend` source folder).
+
+To enable API features in production, deploy the backend separately and set
+Netlify's `VITE_API_URL` build variable to its public API URL, such as
+`https://your-backend.example/api/v1`. Set the backend's `CLIENT_URL` to your
+Netlify site origin, such as `https://your-site.netlify.app`. Rebuild the
+frontend after changing `VITE_API_URL`.
 
 ## Checks
 
