@@ -35,18 +35,41 @@ your TMDB v3 API key and restart the backend. Movie details and available
 official trailers open inside NETFLY. TMDB does not provide full movie streams;
 playback is only available for titles with a configured, licensed media source.
 
-## Deploy on Netlify
+## Deploy
+
+### Backend on Render
+
+The repository includes a Render Blueprint in `render.yaml`. In Render, choose
+**New → Blueprint Instance**, connect this repository, and select `main`.
+Render uses `Backend` as the service root, runs `npm ci` and `npm start`, and
+checks `/health`.
+
+Create or reuse a MongoDB Atlas cluster, create a database user, and allow the
+Render service to connect to the cluster. In the Render service's environment
+settings, fill in:
+
+- `MONGO_URI`: the Atlas connection string for the app database
+- `TMDB_API_KEY`: the TMDB v3 API key
+- `CLIENT_URL`: the exact Netlify site origin, with no trailing slash
+- `BASE_URL`: the public Render service URL, with no trailing slash
+
+Render generates `JWT_SECRET`, `JWT_REFRESH_SECRET`, and `STREAM_SECRET`.
+`NODE_ENV` is set to `production` by the Blueprint. Do not set `PORT`; Render
+provides it. Once deployed, `https://<render-service-url>/health` should return
+`success: true`.
+
+### Frontend on Netlify
 
 For Git-based deploys, connect the repository; `netlify.toml` builds the
 `Frontend` directory and publishes `dist`. For manual drag-and-drop deploys,
 run `npm install` and `npm run build` inside `Frontend`, then upload
 `Frontend/dist` (not the repository root or `Frontend` source folder).
 
-To enable API features in production, deploy the backend separately and set
-Netlify's `VITE_API_URL` build variable to its public API URL, such as
-`https://your-backend.example/api/v1`. Set the backend's `CLIENT_URL` to your
-Netlify site origin, such as `https://your-site.netlify.app`. Rebuild the
-frontend after changing `VITE_API_URL`.
+Set Netlify's `VITE_API_URL` build variable to
+`https://<render-service-url>/api/v1`, then trigger a new deploy. If using
+manual deploys, rebuild the frontend after setting this variable. Keep the
+backend's `CLIENT_URL` equal to the Netlify site's exact origin so browser API
+requests pass CORS checks.
 
 ## Checks
 
